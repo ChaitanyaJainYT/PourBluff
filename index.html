@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pour & Bluff — First to 5 Wins!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka for playful arcade headers, Plus Jakarta Sans for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #4f46e5 0%, #9333ea 45%, #ec4899 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      color: #1e1b4b;
+    }
+
+    h1, h2, h3, .font-arcade {
+      font-family: var(--font-display);
+    }
+
+    /* Animated Floating Background Bubbles */
+    .bg-bubble {
+      position: fixed;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05));
+      pointer-events: none;
+      z-index: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.6;
+      }
+      85% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-15vh) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 40px -10px rgba(30, 27, 75, 0.35);
+    }
+
+    /* Tactile Arcade Buttons */
+    .btn-arcade {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22);
+    }
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+    }
+    .btn-arcade:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Bottle & Glass Containers */
+    .bottle-neck {
+      width: 34%;
+      height: 16px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.75);
+      border: 3px solid #cbd5e1;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      position: relative;
+    }
+    .bottle-cap {
+      width: 42%;
+      height: 10px;
+      margin: 0 auto;
+      border-radius: 5px 5px 2px 2px;
+      background: #334155;
+    }
+    .bottle-body {
+      width: 100%;
+      height: 125px;
+      border-radius: 18px 18px 14px 14px;
+      border: 3px solid #cbd5e1;
+      background: rgba(241, 245, 249, 0.65);
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.8);
+    }
+
+    .cup-body {
+      width: 100%;
+      height: 135px;
+      border-radius: 6px 6px 20px 20px;
+      border: 3px solid #94a3b8;
+      border-top: none;
+      background: linear-gradient(90deg, rgba(255,255,255,0.55) 0%, rgba(241,245,249,0.25) 50%, rgba(255,255,255,0.5) 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Animated Liquid Fill & Smooth Horizontal Wave */
+    .liquid-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      transition: height 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 0 0 10px 10px;
+    }
+
+    .liquid-wave {
+      position: absolute;
+      top: -5px;
+      left: 0;
+      width: 200%;
+      height: 10px;
+      background: inherit;
+      opacity: 0.9;
+      border-radius: 100% 100% 0 0;
+      animation: waveSlosh 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes waveSlosh {
+      0% { transform: translateX(0%) scaleY(0.85); }
+      100% { transform: translateX(-50%) scaleY(1.15); }
+    }
+
+    /* Rising Fizz Bubbles inside Liquid */
+    .fizz-dot {
+      position: absolute;
+      bottom: 4px;
+      width: 5px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 50%;
+      animation: fizzRise 1.8s ease-in infinite;
+    }
+
+    @keyframes fizzRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.8; }
+      100% { transform: translateY(-90px) scale(1.2); opacity: 0; }
+    }
+
+    /* Pouring Stream Effect */
+    .pour-stream {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 0%;
+      border-radius: 99px;
+      transition: height 0.15s ease;
+      z-index: 5;
+      opacity: 0.9;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .animate-pulse-slow {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-5">
+
+  <!-- Ambient Floating Bubbles -->
+  <div id="ambient-bubbles"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main App Shell -->
+  <div class="w-full max-w-md z-10 flex flex-col gap-3">
+
+    <!-- Top Navigation Bar -->
+    <header class="flex items-center justify-between px-3 py-2 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-sm">
+      <button id="btn-home" onclick="confirmReturnHome()" class="flex items-center gap-1.5 font-arcade text-lg tracking-wide hover:opacity-90">
+        <span class="text-2xl">🧃</span>
+        <span>POUR & BLUFF</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-sound" onclick="toggleSound()" aria-label="Toggle Sound" class="w-9 h-9 rounded-xl bg-white/25 hover:bg-white/35 flex items-center justify-center text-lg transition">
+          🔊
+        </button>
+        <button onclick="toggleSettingsModal(true)" aria-label="Game Settings" class="w-9 h-9 rounded-xl bg-white/25 hover:bg-white/35 flex items-center justify-center text-lg transition">
+          ⚙️
+        </button>
+        <button onclick="toggleRulesModal(true)" class="px-3 py-1.5 rounded-xl bg-amber-400 text-indigo-950 font-bold text-xs sm:text-sm shadow hover:bg-amber-300 transition">
+          How to Play
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: HOME / SETUP                                    -->
+    <!-- ========================================================= -->
+    <main id="screen-home" class="glass-card rounded-3xl p-5 sm:p-6 animate-pop">
+      <div class="text-center mb-4">
+        <div class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs uppercase tracking-wider mb-1">
+          Viral Party Bluff Game
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold text-indigo-950 leading-tight">
+          Pour & Bluff!
+        </h1>
+        <p class="text-slate-600 text-sm mt-1">
+          Out-pour your rival to score a point. First to <span class="font-bold text-pink-600">5 points</span> wins!
+        </p>
+      </div>
+
+      <!-- Mode Selection -->
+      <div class="mb-4">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          1. Choose Game Mode
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="mode-bot" onclick="selectMode('bot')" class="mode-btn p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-left transition relative">
+            <div class="text-2xl mb-1">🤖</div>
+            <div class="font-arcade font-bold text-indigo-950 text-base leading-tight">Vs. Smart Bot</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Bluffs & saves juice</div>
+            <span class="mode-check absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">✓</span>
+          </button>
+
+          <button id="mode-pvp" onclick="selectMode('pvp')" class="mode-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-left transition relative">
+            <div class="text-2xl mb-1">👯</div>
+            <div class="font-arcade font-bold text-indigo-950 text-base leading-tight">Pass & Play</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">2 Players, 1 Screen</div>
+            <span class="mode-check hidden absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Name & Flavor Selection -->
+      <div class="space-y-3 mb-5">
+        <!-- Player 1 -->
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase text-indigo-700">Player 1 Bottle</span>
+            <span id="p1-flavor-label" class="text-xs font-bold text-sky-600">Electric Blue</span>
+          </div>
+          <input id="input-p1-name" type="text" maxlength="12" value="Player 1" placeholder="Your Name"
+            class="w-full px-3 py-1.5 mb-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500" />
+          <div id="p1-flavor-picker" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Player 2 (Shown in Pass & Play) -->
+        <div id="p2-setup-box" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase text-pink-600">Player 2 Bottle</span>
+            <span id="p2-flavor-label" class="text-xs font-bold text-pink-600">Berry Blast</span>
+          </div>
+          <input id="input-p2-name" type="text" maxlength="12" value="Player 2" placeholder="Player 2 Name"
+            class="w-full px-3 py-1.5 mb-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-pink-500" />
+          <div id="p2-flavor-picker" class="grid grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Start Game CTA -->
+      <button onclick="startNewGame()" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-arcade text-xl tracking-wide shadow-lg">
+        START MATCH! 🚀
+      </button>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: PRIVACY CURTAIN (FOR PASS & PLAY)               -->
+    <!-- ========================================================= -->
+    <section id="screen-curtain" class="hidden glass-card rounded-3xl p-6 text-center animate-pop">
+      <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-4xl shadow-inner">
+        🙈
+      </div>
+      <div class="inline-block px-3 py-1 rounded-full bg-pink-100 text-pink-700 font-extrabold text-xs uppercase tracking-wider mb-2">
+        No Peeking! Privacy Shield Active
+      </div>
+      <h2 id="curtain-title" class="text-2xl sm:text-3xl font-bold text-indigo-950 mb-2">
+        Pass the device to Player 2
+      </h2>
+      <p id="curtain-subtitle" class="text-slate-600 text-sm mb-6">
+        Player 1's pour and bottle level are safely hidden behind the board.
+      </p>
+
+      <button onclick="unlockTurnFromCurtain()" class="btn-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-arcade text-xl tracking-wide">
+        I'M READY — UNLOCK MY TURN 👀
+      </button>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 3: ACTIVE GAME ARENA                               -->
+    <!-- ========================================================= -->
+    <section id="screen-game" class="hidden flex flex-col gap-3">
+
+      <!-- Scoreboard Header -->
+      <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+        <!-- P1 Score -->
+        <div class="flex-1">
+          <div class="flex items-center gap-1.5">
+            <span id="hud-p1-dot" class="w-3 h-3 rounded-full bg-sky-500"></span>
+            <span id="hud-p1-name" class="font-bold text-xs sm:text-sm text-slate-800 truncate max-w-[95px]">Player 1</span>
+          </div>
+          <div id="hud-p1-stars" class="flex gap-1 mt-1 text-base sm:text-lg">
+            <!-- 5 point pips rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Round Badge -->
+        <div class="px-3 py-1 rounded-xl bg-indigo-950 text-white text-center mx-1">
+          <div class="text-[10px] uppercase tracking-wider text-indigo-300 font-bold">Round</div>
+          <div id="hud-round" class="font-arcade text-lg leading-none">1</div>
+        </div>
+
+        <!-- P2 Score -->
+        <div class="flex-1 text-right">
+          <div class="flex items-center justify-end gap-1.5">
+            <span id="hud-p2-name" class="font-bold text-xs sm:text-sm text-slate-800 truncate max-w-[95px]">RoboPour</span>
+            <span id="hud-p2-dot" class="w-3 h-3 rounded-full bg-pink-500"></span>
+          </div>
+          <div id="hud-p2-stars" class="flex justify-end gap-1 mt-1 text-base sm:text-lg">
+            <!-- 5 point pips rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TURN PHASE UI -->
+      <div id="phase-turn" class="glass-card rounded-3xl p-4 sm:p-5 animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span id="turn-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[11px] uppercase">
+              Player 1's Turn
+            </span>
+            <h2 class="text-xl font-bold text-indigo-950 mt-0.5">Hold to pour your drink!</h2>
+          </div>
+          <!-- Settings Quick Button -->
+          <button onclick="toggleSettingsModal(true)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-center shadow transition">
+            <div class="text-sm leading-none">⚙️</div>
+            <div class="text-[9px] font-bold uppercase tracking-wider text-amber-300 mt-0.5">Options</div>
+          </button>
+        </div>
+
+        <!-- Visual Split: My Secret Bottle, My Glass, and Optional Rival Bottle -->
+        <div id="turn-containers-grid" class="grid grid-cols-2 gap-3 items-end bg-slate-100/80 rounded-2xl p-3.5 border border-slate-200/80 mb-4">
+          <!-- Left: My Secret Bottle -->
+          <div class="flex flex-col items-center">
+            <div class="text-[11px] font-extrabold text-slate-600 mb-1">MY BOTTLE</div>
+            <div class="w-20 sm:w-24">
+              <div id="my-bottle-cap" class="bottle-cap"></div>
+              <div class="bottle-neck"></div>
+              <div class="bottle-body">
+                <div id="my-bottle-liquid" class="liquid-fill" style="height: 100%;">
+                  <div class="liquid-wave"></div>
+                </div>
+                <div class="val-label absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="my-bottle-pct" class="font-arcade text-lg sm:text-xl text-slate-900 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">100%</span>
+                  <span class="text-[9px] font-extrabold uppercase text-slate-700 bg-white/75 px-1.5 rounded">Left</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center/Right: My Pouring Cup -->
+          <div class="flex flex-col items-center">
+            <div class="text-[11px] font-extrabold text-indigo-700 mb-1">MY POUR</div>
+            <div class="w-20 sm:w-24 relative">
+              <!-- Pouring Stream -->
+              <div id="my-pour-stream" class="pour-stream"></div>
+              <div class="cup-body">
+                <div id="my-cup-liquid" class="liquid-fill" style="height: 0%;">
+                  <div class="liquid-wave"></div>
+                </div>
+                <div class="val-label absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="my-pour-pct" class="font-arcade text-xl sm:text-2xl text-indigo-950 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">0%</span>
+                  <span id="my-pour-ml" class="text-[9px] font-extrabold text-slate-700 bg-white/75 px-1.5 rounded">0 mL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional 3rd Column: Rival's Bottle (When Setting Enabled) -->
+          <div id="rival-bottle-col" class="hidden flex flex-col items-center">
+            <div id="rival-bottle-title" class="text-[11px] font-extrabold text-pink-600 mb-1 truncate max-w-[85px]">RIVAL</div>
+            <div class="w-20 sm:w-24">
+              <div id="rival-bottle-cap" class="bottle-cap"></div>
+              <div class="bottle-neck"></div>
+              <div class="bottle-body">
+                <div id="rival-bottle-liquid" class="liquid-fill" style="height: 100%;">
+                  <div class="liquid-wave"></div>
+                </div>
+                <div class="val-label absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="rival-bottle-pct" class="font-arcade text-lg sm:text-xl text-slate-900 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">100%</span>
+                  <span class="text-[9px] font-extrabold uppercase text-slate-700 bg-white/75 px-1.5 rounded">Left</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Hold-to-Pour Controls (Auto-locks on release!) -->
+        <div class="space-y-2.5">
+          <button id="btn-hold-pour"
+            onmousedown="startHoldPour()" onmouseup="stopHoldPour(true)" onmouseleave="stopHoldPour(true)"
+            ontouchstart="startHoldPour(event)" ontouchend="stopHoldPour(true)" ontouchcancel="stopHoldPour(true)"
+            class="btn-arcade w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 active:from-amber-500 active:to-orange-500 font-arcade text-xl text-indigo-950 shadow-md transition flex items-center justify-center gap-2">
+            <span id="btn-hold-label">HOLD TO POUR</span>
+            <span class="text-2xl">💧</span>
+          </button>
+
+          <p id="min-pour-hint" class="text-center text-[11px] font-semibold text-slate-500">
+            Hold to pour into your glass. Releasing ends your turn!
+          </p>
+        </div>
+      </div>
+
+      <!-- REVEAL PHASE UI -->
+      <div id="phase-reveal" class="hidden glass-card rounded-3xl p-4 sm:p-5 animate-pop">
+        <!-- Round Outcome Banner -->
+        <div id="reveal-banner" class="text-center p-2.5 rounded-2xl bg-amber-100 border-2 border-amber-300 mb-3">
+          <div id="reveal-headline" class="font-arcade text-2xl text-indigo-950">Player 1 Wins the Round!</div>
+          <div id="reveal-subtext" class="text-xs font-bold text-slate-700 mt-0.5">+1 Point awarded!</div>
+        </div>
+
+        <!-- Bot Taunt Bubble (if vs Bot) -->
+        <div id="bot-reaction-box" class="hidden mb-3 px-3.5 py-2 rounded-2xl bg-indigo-950 text-white text-xs sm:text-sm flex items-center gap-2.5 shadow">
+          <span class="text-2xl">🤖</span>
+          <span id="bot-reaction-text" class="italic font-medium">"Calculated! My algorithms tasted victory."</span>
+        </div>
+
+        <!-- Side-by-Side Glass Showdown -->
+        <div class="grid grid-cols-2 gap-4 items-end bg-slate-100/90 rounded-2xl p-4 border border-slate-200 mb-4 relative">
+          <!-- VS Badge -->
+          <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-indigo-950 text-amber-300 font-arcade text-sm flex items-center justify-center border-2 border-white shadow-md z-10">
+            VS
+          </div>
+
+          <!-- Player 1 Glass -->
+          <div class="flex flex-col items-center">
+            <div id="reveal-p1-name" class="text-xs font-extrabold text-slate-800 mb-1 truncate max-w-full">Player 1</div>
+            <div class="w-24 sm:w-28 relative">
+              <div id="reveal-p1-crown" class="hidden absolute -top-7 left-1/2 -translate-x-1/2 text-2xl animate-bounce">👑</div>
+              <div class="cup-body">
+                <div id="reveal-p1-liquid" class="liquid-fill" style="height: 0%;">
+                  <div class="liquid-wave"></div>
+                </div>
+                <div class="val-label absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="reveal-p1-pct" class="font-arcade text-2xl text-slate-950 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">0%</span>
+                  <span id="reveal-p1-ml" class="text-[10px] font-bold text-slate-700 bg-white/80 px-1.5 rounded">0 mL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Player 2 Glass -->
+          <div class="flex flex-col items-center">
+            <div id="reveal-p2-name" class="text-xs font-extrabold text-slate-800 mb-1 truncate max-w-full">RoboPour</div>
+            <div class="w-24 sm:w-28 relative">
+              <div id="reveal-p2-crown" class="hidden absolute -top-7 left-1/2 -translate-x-1/2 text-2xl animate-bounce">👑</div>
+              <div class="cup-body">
+                <div id="reveal-p2-liquid" class="liquid-fill" style="height: 0%;">
+                  <div class="liquid-wave"></div>
+                </div>
+                <div class="val-label absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="reveal-p2-pct" class="font-arcade text-2xl text-slate-950 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">0%</span>
+                  <span id="reveal-p2-ml" class="text-[10px] font-bold text-slate-700 bg-white/80 px-1.5 rounded">0 mL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="reveal-footer-note" class="text-center text-[11px] font-semibold text-slate-500 mb-3">
+          Poured liquid is discarded. Remaining bottle supplies stay secret!
+        </p>
+
+        <button id="btn-next-round" onclick="proceedAfterReveal()" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-arcade text-xl tracking-wide">
+          NEXT ROUND ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 4: GAME OVER SUMMARY                               -->
+    <!-- ========================================================= -->
+    <section id="screen-gameover" class="hidden glass-card rounded-3xl p-5 sm:p-6 text-center animate-pop">
+      <div class="text-5xl mb-2 animate-pulse-slow">🏆</div>
+      <h2 id="winner-title" class="text-3xl font-bold text-indigo-950">Player 1 Wins!</h2>
+      <p id="winner-subtitle" class="text-sm font-bold text-pink-600 mt-1 mb-4">Final Score: 5 – 2</p>
+
+      <!-- Final Secret Bottle Reveal -->
+      <div class="bg-slate-100 rounded-2xl p-3.5 border border-slate-200 mb-4">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          Secret Bottles Revealed
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+            <div id="end-p1-name" class="text-xs font-bold text-slate-700 truncate">Player 1</div>
+            <div id="end-p1-left" class="font-arcade text-2xl text-sky-600 mt-0.5">24%</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Remaining</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+            <div id="end-p2-name" class="text-xs font-bold text-slate-700 truncate">RoboPour</div>
+            <div id="end-p2-left" class="font-arcade text-2xl text-pink-600 mt-0.5">11%</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Remaining</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round-by-Round Log -->
+      <div class="text-left mb-5">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+          Round-by-Round Breakdown
+        </div>
+        <div id="history-list" class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="returnToHome()" class="btn-arcade py-3 rounded-2xl bg-slate-200 text-slate-800 font-arcade text-base">
+          CHANGE SETUP
+        </button>
+        <button onclick="startNewGame()" class="btn-arcade py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-arcade text-base">
+          PLAY AGAIN 🔄
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: GAME SETTINGS                                      -->
+  <!-- ========================================================= -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-indigo-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-sm w-full animate-pop relative">
+      <h3 class="font-arcade text-2xl text-indigo-950 mb-1 flex items-center gap-2">
+        <span>⚙️</span> Game Settings
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">Customize visibility & difficulty options anytime.</p>
+
+      <div class="space-y-3 mb-5">
+        <!-- Toggle 1: View Opponent's Bottle Level -->
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 border border-slate-200 cursor-pointer">
+          <div class="pr-3">
+            <div class="font-bold text-sm text-indigo-950">Show Rival's Bottle</div>
+            <div class="text-[11px] text-slate-600">Peek at how much liquid your opponent has left during your turn.</div>
+          </div>
+          <input id="setting-show-rival" type="checkbox" onchange="updateSettingsFromUI()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <!-- Toggle 2: Hide % and mL Numbers -->
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 border border-slate-200 cursor-pointer">
+          <div class="pr-3">
+            <div class="font-bold text-sm text-indigo-950">Hide % &amp; mL Numbers</div>
+            <div class="text-[11px] text-slate-600">Play purely by eyesight—no numeric labels on bottles or cups!</div>
+          </div>
+          <input id="setting-hide-values" type="checkbox" onchange="updateSettingsFromUI()" class="w-5 h-5 accent-pink-600 rounded cursor-pointer shrink-0" />
+        </label>
+      </div>
+
+      <button onclick="toggleSettingsModal(false)" class="btn-arcade w-full py-3 rounded-2xl bg-indigo-600 text-white font-arcade text-lg">
+        DONE ✓
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: HOW TO PLAY                                        -->
+  <!-- ========================================================= -->
+  <div id="modal-rules" class="hidden fixed inset-0 z-40 bg-indigo-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-sm w-full animate-pop relative">
+      <h3 class="font-arcade text-2xl text-indigo-950 mb-3 flex items-center gap-2">
+        <span>🧃</span> How to Play
+      </h3>
+      <ul class="space-y-3 text-sm text-slate-700 mb-5">
+        <li class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span><strong>100% Secret Supply:</strong> Both players start with a 1,000 mL bottle hidden behind a privacy divider.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-pink-100 text-pink-700 font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span><strong>Hold to Pour:</strong> Hold the pour button to fill your glass. You must pour at least <strong>1%</strong> each round (unless your bottle is completely empty!).</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span><strong>First to 5 Wins:</strong> Lift the shield to reveal! Whoever poured more scores <strong>1 point</strong> (ties give 0). Poured liquid is discarded after each round.</span>
+        </li>
+      </ul>
+      <button onclick="toggleRulesModal(false)" class="btn-arcade w-full py-3 rounded-2xl bg-indigo-600 text-white font-arcade text-lg">
+        GOT IT! 👍
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CUSTOM CONFIRM MODAL (NO NATIVE ALERT/CONFIRM)            -->
+  <!-- ========================================================= -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-40 bg-indigo-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-xs w-full text-center animate-pop">
+      <div class="text-3xl mb-2">🏠</div>
+      <h3 class="font-arcade text-xl text-indigo-950 mb-1">Leave Current Match?</h3>
+      <p class="text-xs text-slate-600 mb-4">Your current round progress will be reset.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeConfirmModal()" class="btn-arcade py-2.5 rounded-xl bg-slate-200 font-bold text-sm text-slate-800">
+          Stay
+        </button>
+        <button onclick="closeConfirmModal(); returnToHome();" class="btn-arcade py-2.5 rounded-xl bg-rose-500 font-bold text-sm text-white">
+          Quit Match
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. FLAVOR & COLOR PALETTES
+       ===================================================================== */
+    const FLAVORS = [
+      {
+        id: 'blue',
+        name: 'Electric Blue',
+        gradient: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 100%)',
+        solid: '#0284c7',
+        cap: '#0369a1'
+      },
+      {
+        id: 'berry',
+        name: 'Berry Blast',
+        gradient: 'linear-gradient(180deg, #f472b6 0%, #db2777 100%)',
+        solid: '#db2777',
+        cap: '#9d174d'
+      },
+      {
+        id: 'lime',
+        name: 'Neon Lime',
+        gradient: 'linear-gradient(180deg, #a3e635 0%, #16a34a 100%)',
+        solid: '#16a34a',
+        cap: '#15803d'
+      },
+      {
+        id: 'punch',
+        name: 'Tropical Punch',
+        gradient: 'linear-gradient(180deg, #fb923c 0%, #ea580c 100%)',
+        solid: '#ea580c',
+        cap: '#c2410c'
+      }
+    ];
+
+    /* =====================================================================
+       2. WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO FILES)
+       ===================================================================== */
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playBubbleTick(pitchRatio = 0.5) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const baseFreq = 260 + pitchRatio * 340;
+        osc.frequency.setValueAtTime(baseFreq, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, this.ctx.currentTime + 0.06);
+
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.065);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.07);
+      }
+
+      playPop() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(760, this.ctx.currentTime + 0.09);
+
+        gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.11);
+      }
+
+      playWinRound() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          const start = this.ctx.currentTime + idx * 0.08;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.15, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.26);
+        });
+      }
+
+      playTieOrLose() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [392.0, 329.63]; // G4, E4
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const start = this.ctx.currentTime + idx * 0.12;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.12, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
+      }
+
+      playVictoryFanfare() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          const start = this.ctx.currentTime + idx * 0.1;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.18, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.46);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /* =====================================================================
+       3. GAME STATE
+       ===================================================================== */
+    const TARGET_WINS = 5;
+
+    let state = {
+      mode: 'bot', // 'bot' or 'pvp'
+      round: 1,
+      activePlayer: 1, // 1 or 2
+      currentPourVal: 0,
+      isPouring: false,
+      settings: {
+        showRivalBottle: false,
+        hideValues: false
+      },
+      p1: {
+        name: 'Player 1',
+        flavor: FLAVORS[0],
+        bottle: 100,
+        score: 0,
+        plannedPour: 0
+      },
+      p2: {
+        name: 'RoboPour',
+        flavor: FLAVORS[1],
+        bottle: 100,
+        score: 0,
+        plannedPour: 0
+      },
+      history: [],
+      inMatch: false
+    };
+
+    let holdInterval = null;
+    let streamTimeout = null;
+    let commitTimeout = null;
+    let lastSoundTick = 0;
+
+    /* =====================================================================
+       4. INITIALIZATION & SETUP UI
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      createAmbientBubbles();
+      renderFlavorPickers();
+      addFizzToContainers();
+    });
+
+    function createAmbientBubbles() {
+      const container = document.getElementById('ambient-bubbles');
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElement('div');
+        b.className = 'bg-bubble';
+        const size = 18 + Math.random() * 48;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${Math.random() * 100}vw`;
+        b.style.animationDuration = `${7 + Math.random() * 9}s`;
+        b.style.animationDelay = `${Math.random() * 7}s`;
+        container.appendChild(b);
+      }
+    }
+
+    function addFizzToContainers() {
+      const fills = document.querySelectorAll('.liquid-fill');
+      fills.forEach(fill => {
+        for (let i = 0; i < 4; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'fizz-dot';
+          dot.style.left = `${18 + i * 20}%`;
+          dot.style.animationDelay = `${i * 0.4}s`;
+          fill.appendChild(dot);
+        }
+      });
+    }
+
+    function renderFlavorPickers() {
+      renderPickerForPlayer(1, 'p1-flavor-picker');
+      renderPickerForPlayer(2, 'p2-flavor-picker');
+    }
+
+    function renderPickerForPlayer(playerNum, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      const currentFlavor = playerNum === 1 ? state.p1.flavor : state.p2.flavor;
+
+      FLAVORS.forEach(flavor => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = currentFlavor.id === flavor.id;
+        btn.className = `h-9 rounded-xl border-2 transition flex items-center justify-center shadow-sm ${
+          isSelected ? 'border-indigo-950 scale-105 ring-2 ring-indigo-300' : 'border-white opacity-80 hover:opacity-100'
+        }`;
+        btn.style.background = flavor.gradient;
+        btn.title = flavor.name;
+        btn.innerHTML = isSelected ? '<span class="text-white font-bold text-sm drop-shadow">✓</span>' : '';
+        btn.onclick = () => {
+          sfx.playPop();
+          if (playerNum === 1) {
+            state.p1.flavor = flavor;
+            document.getElementById('p1-flavor-label').textContent = flavor.name;
+            document.getElementById('p1-flavor-label').style.color = flavor.solid;
+          } else {
+            state.p2.flavor = flavor;
+            document.getElementById('p2-flavor-label').textContent = flavor.name;
+            document.getElementById('p2-flavor-label').style.color = flavor.solid;
+          }
+          renderFlavorPickers();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function selectMode(mode) {
+      sfx.playPop();
+      state.mode = mode;
+      const botBtn = document.getElementById('mode-bot');
+      const pvpBtn = document.getElementById('mode-pvp');
+      const p2Box = document.getElementById('p2-setup-box');
+
+      if (mode === 'bot') {
+        botBtn.classList.add('border-indigo-600', 'bg-indigo-50');
+        botBtn.classList.remove('border-slate-200', 'bg-white');
+        botBtn.querySelector('.mode-check').classList.remove('hidden');
+
+        pvpBtn.classList.remove('border-indigo-600', 'bg-indigo-50');
+        pvpBtn.classList.add('border-slate-200', 'bg-white');
+        pvpBtn.querySelector('.mode-check').classList.add('hidden');
+
+        p2Box.classList.add('hidden');
+      } else {
+        pvpBtn.classList.add('border-indigo-600', 'bg-indigo-50');
+        pvpBtn.classList.remove('border-slate-200', 'bg-white');
+        pvpBtn.querySelector('.mode-check').classList.remove('hidden');
+
+        botBtn.classList.remove('border-indigo-600', 'bg-indigo-50');
+        botBtn.classList.add('border-slate-200', 'bg-white');
+        botBtn.querySelector('.mode-check').classList.add('hidden');
+
+        p2Box.classList.remove('hidden');
+      }
+    }
+
+    /* =====================================================================
+       5. NAVIGATION, SETTINGS & MODALS
+       ===================================================================== */
+    function showScreen(screenId) {
+      ['screen-home', 'screen-curtain', 'screen-game', 'screen-gameover'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function toggleRulesModal(show) {
+      sfx.playPop();
+      const modal = document.getElementById('modal-rules');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function toggleSettingsModal(show) {
+      sfx.playPop();
+      const modal = document.getElementById('modal-settings');
+      if (show) {
+        document.getElementById('setting-show-rival').checked = state.settings.showRivalBottle;
+        document.getElementById('setting-hide-values').checked = state.settings.hideValues;
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function updateSettingsFromUI() {
+      sfx.playPop();
+      state.settings.showRivalBottle = document.getElementById('setting-show-rival').checked;
+      state.settings.hideValues = document.getElementById('setting-hide-values').checked;
+      applySettingsToUI();
+    }
+
+    function applySettingsToUI() {
+      // 1. Hide/Show all % and mL numeric overlays
+      const labels = document.querySelectorAll('.val-label');
+      labels.forEach(el => {
+        if (state.settings.hideValues) el.classList.add('hidden');
+        else el.classList.remove('hidden');
+      });
+
+      // 2. Show/Hide Rival's Bottle column during active turn
+      const grid = document.getElementById('turn-containers-grid');
+      const rivalCol = document.getElementById('rival-bottle-col');
+
+      if (state.settings.showRivalBottle && state.inMatch) {
+        grid.classList.remove('grid-cols-2');
+        grid.classList.add('grid-cols-3');
+        rivalCol.classList.remove('hidden');
+
+        const rival = state.activePlayer === 1 ? state.p2 : state.p1;
+        document.getElementById('rival-bottle-title').textContent = `${rival.name.toUpperCase()}`;
+        document.getElementById('rival-bottle-cap').style.background = rival.flavor.cap;
+        const rLiquid = document.getElementById('rival-bottle-liquid');
+        rLiquid.style.background = rival.flavor.gradient;
+        rLiquid.style.height = `${rival.bottle}%`;
+        document.getElementById('rival-bottle-pct').textContent = `${rival.bottle}%`;
+      } else {
+        grid.classList.remove('grid-cols-3');
+        grid.classList.add('grid-cols-2');
+        rivalCol.classList.add('hidden');
+      }
+    }
+
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('btn-sound').textContent = sfx.enabled ? '🔊' : '🔇';
+      if (sfx.enabled) sfx.playPop();
+    }
+
+    function confirmReturnHome() {
+      if (!state.inMatch) {
+        returnToHome();
+        return;
+      }
+      sfx.playPop();
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    function returnToHome() {
+      state.inMatch = false;
+      clearTimeout(commitTimeout);
+      stopHoldPour(false);
+      showScreen('screen-home');
+    }
+
+    /* =====================================================================
+       6. MATCH LIFECYCLE & TURN CONTROLS
+       ===================================================================== */
+    function startNewGame() {
+      sfx.init();
+      sfx.playPop();
+
+      const p1Raw = document.getElementById('input-p1-name').value.trim();
+      const p2Raw = document.getElementById('input-p2-name').value.trim();
+
+      state.p1.name = p1Raw || 'Player 1';
+      state.p1.bottle = 100;
+      state.p1.score = 0;
+      state.p1.plannedPour = 0;
+
+      if (state.mode === 'bot') {
+        state.p2.name = 'RoboPour 🤖';
+        // Ensure bot picks a distinct flavor from P1
+        if (state.p2.flavor.id === state.p1.flavor.id) {
+          state.p2.flavor = FLAVORS.find(f => f.id !== state.p1.flavor.id) || FLAVORS[1];
+        }
+      } else {
+        state.p2.name = p2Raw || 'Player 2';
+      }
+
+      state.p2.bottle = 100;
+      state.p2.score = 0;
+      state.p2.plannedPour = 0;
+
+      state.round = 1;
+      state.activePlayer = 1;
+      state.history = [];
+      state.inMatch = true;
+
+      updateScoreboardHUD();
+      showScreen('screen-game');
+      setupTurnUI(1);
+    }
+
+    function updateScoreboardHUD() {
+      document.getElementById('hud-p1-name').textContent = state.p1.name;
+      document.getElementById('hud-p2-name').textContent = state.p2.name;
+      document.getElementById('hud-p1-dot').style.background = state.p1.flavor.solid;
+      document.getElementById('hud-p2-dot').style.background = state.p2.flavor.solid;
+      document.getElementById('hud-round').textContent = state.round;
+
+      const p1Stars = document.getElementById('hud-p1-stars');
+      const p2Stars = document.getElementById('hud-p2-stars');
+      p1Stars.innerHTML = '';
+      p2Stars.innerHTML = '';
+
+      for (let i = 1; i <= TARGET_WINS; i++) {
+        const pip1 = document.createElement('span');
+        pip1.textContent = i <= state.p1.score ? '🥤' : '🥛';
+        pip1.className = i <= state.p1.score ? 'scale-110 transition-transform' : 'opacity-35';
+        p1Stars.appendChild(pip1);
+
+        const pip2 = document.createElement('span');
+        pip2.textContent = i <= state.p2.score ? '🥤' : '🥛';
+        pip2.className = i <= state.p2.score ? 'scale-110 transition-transform' : 'opacity-35';
+        p2Stars.appendChild(pip2);
+      }
+    }
+
+    function setupTurnUI(playerNum) {
+      state.activePlayer = playerNum;
+      const player = playerNum === 1 ? state.p1 : state.p2;
+
+      document.getElementById('phase-turn').classList.remove('hidden');
+      document.getElementById('phase-reveal').classList.add('hidden');
+
+      const badge = document.getElementById('turn-badge');
+      badge.textContent = `${player.name}'s Turn`;
+      badge.style.backgroundColor = `${player.flavor.solid}20`;
+      badge.style.color = player.flavor.solid;
+
+      // Apply player's drink color to bottle, cap, stream, and cup
+      document.getElementById('my-bottle-cap').style.background = player.flavor.cap;
+      const bottleLiquid = document.getElementById('my-bottle-liquid');
+      const cupLiquid = document.getElementById('my-cup-liquid');
+      const stream = document.getElementById('my-pour-stream');
+
+      bottleLiquid.style.background = player.flavor.gradient;
+      cupLiquid.style.background = player.flavor.gradient;
+      stream.style.background = player.flavor.gradient;
+
+      // Start cup completely empty at 0%
+      state.currentPourVal = 0;
+
+      const holdBtn = document.getElementById('btn-hold-pour');
+      const holdLabel = document.getElementById('btn-hold-label');
+      const hintEl = document.getElementById('min-pour-hint');
+
+      clearTimeout(commitTimeout);
+      holdBtn.disabled = false;
+      if (player.bottle === 0) {
+        holdLabel.textContent = 'EMPTY BOTTLE (PASS 0%)';
+        hintEl.textContent = 'Your bottle is empty! Tap to pass with 0%.';
+      } else {
+        holdLabel.textContent = 'HOLD TO POUR';
+        hintEl.textContent = 'Hold to fill your glass — releasing ends your turn!';
+      }
+
+      updatePourPreview(0, false);
+      applySettingsToUI();
+    }
+
+    function updatePourPreview(val, showStream = false) {
+      const player = state.activePlayer === 1 ? state.p1 : state.p2;
+      const clamped = Math.max(0, Math.min(player.bottle, Math.round(val)));
+      state.currentPourVal = clamped;
+
+      const remaining = player.bottle - clamped;
+
+      document.getElementById('my-bottle-liquid').style.height = `${remaining}%`;
+      document.getElementById('my-bottle-pct').textContent = `${remaining}%`;
+
+      document.getElementById('my-cup-liquid').style.height = `${clamped}%`;
+      document.getElementById('my-pour-pct').textContent = `${clamped}%`;
+      document.getElementById('my-pour-ml').textContent = `${clamped * 10} mL`;
+
+      const stream = document.getElementById('my-pour-stream');
+      if (showStream && clamped > 0 && remaining > 0) {
+        stream.style.height = `${Math.max(12, 100 - clamped)}%`;
+        clearTimeout(streamTimeout);
+        streamTimeout = setTimeout(() => {
+          stream.style.height = '0%';
+        }, 160);
+      } else {
+        stream.style.height = '0%';
+      }
+
+      // Play subtle bubble tick on changes
+      const now = Date.now();
+      if (showStream && now - lastSoundTick > 75) {
+        sfx.playBubbleTick(clamped / 100);
+        lastSoundTick = now;
+      }
+    }
+
+    /* Hold-to-Pour Interaction (Auto-locks when released!) */
+    function startHoldPour(e) {
+      if (e && e.cancelable) e.preventDefault();
+      if (holdInterval || state.isPouring) return;
+
+      const player = state.activePlayer === 1 ? state.p1 : state.p2;
+      state.isPouring = true;
+
+      // If bottle is already empty, immediately pass with 0%
+      if (player.bottle === 0) {
+        lockInPour();
+        return;
+      }
+
+      // Immediately pour first 1% on initial press so even a quick tap pours 1%
+      if (state.currentPourVal < 1) {
+        updatePourPreview(1, true);
+      }
+
+      holdInterval = setInterval(() => {
+        if (state.currentPourVal < player.bottle) {
+          updatePourPreview(state.currentPourVal + 1, true);
+        } else {
+          // Bottle completely emptied -> lock in automatically!
+          lockInPour();
+        }
+      }, 45);
+    }
+
+    function stopHoldPour(shouldCommit = false) {
+      if (holdInterval) {
+        clearInterval(holdInterval);
+        holdInterval = null;
+      }
+      document.getElementById('my-pour-stream').style.height = '0%';
+
+      if (state.isPouring) {
+        state.isPouring = false;
+        if (shouldCommit) {
+          lockInPour();
+        }
+      }
+    }
+
+    function lockInPour() {
+      if (holdInterval) {
+        clearInterval(holdInterval);
+        holdInterval = null;
+      }
+      state.isPouring = false;
+      sfx.playPop();
+
+      const holdBtn = document.getElementById('btn-hold-pour');
+      const holdLabel = document.getElementById('btn-hold-label');
+      holdBtn.disabled = true;
+      holdLabel.textContent = 'POUR LOCKED IN ✓';
+
+      const activeObj = state.activePlayer === 1 ? state.p1 : state.p2;
+      const minAllowed = activeObj.bottle > 0 ? 1 : 0;
+      const finalPour = Math.max(minAllowed, Math.min(activeObj.bottle, state.currentPourVal));
+
+      clearTimeout(commitTimeout);
+      commitTimeout = setTimeout(() => {
+        if (!state.inMatch) return;
+
+        if (state.activePlayer === 1) {
+          state.p1.plannedPour = finalPour;
+
+          if (state.mode === 'bot') {
+            // Compute Smart Bot pour & resolve immediately
+            const botDecision = computeSmartBotPour();
+            state.p2.plannedPour = botDecision.pour;
+            resolveRound(botDecision.quip);
+          } else {
+            // Pass & Play: Show Privacy Curtain before Player 2
+            state.activePlayer = 2;
+            document.getElementById('curtain-title').textContent = `Pass to ${state.p2.name}`;
+            document.getElementById('curtain-subtitle').textContent = `${state.p1.name} has locked in their pour behind the shield. Don't peek!`;
+            showScreen('screen-curtain');
+          }
+        } else {
+          // Player 2 locked in (Pass & Play)
+          state.p2.plannedPour = finalPour;
+          showScreen('screen-game');
+          resolveRound(null);
+        }
+      }, 650);
+    }
+
+    /* =====================================================================
+       7. SMART BOT AI (BLUFFING & RESOURCE MANAGEMENT — MIN 1% IF NOT EMPTY)
+       ===================================================================== */
+    function computeSmartBotPour() {
+      const botJuice = state.p2.bottle;
+      const botScore = state.p2.score;
+      const p1Score = state.p1.score;
+      const roundsNeeded = TARGET_WINS - botScore;
+      const p1RoundsNeeded = TARGET_WINS - p1Score;
+
+      if (botJuice <= 0) {
+        return { pour: 0, quip: "My bottle is bone dry! Sending good vibes only." };
+      }
+
+      const roll = Math.random();
+      let target = 1;
+      let quip = "Let's see who blinked first!";
+
+      // Match point desperation for either player
+      if (p1RoundsNeeded === 1 && botScore < TARGET_WINS - 1) {
+        target = Math.min(botJuice, Math.max(1, Math.round(botJuice * (0.55 + Math.random() * 0.35))));
+        quip = "Can't let you close it out here—I'm going heavy!";
+      } else if (roundsNeeded === 1) {
+        if (roll < 0.7) {
+          target = botJuice;
+          quip = "Match point! Emptying the entire bottle for the W!";
+        } else {
+          target = Math.max(1, Math.round(botJuice * 0.5));
+          quip = "Keeping a tiny reserve just in case you over-poured...";
+        }
+      } else if (roll < 0.24 && botJuice > 12) {
+        // Low-pour bait (1% - 3%): save juice hoping opponent over-pours!
+        target = Math.min(botJuice, 1 + Math.floor(Math.random() * 3));
+        quip = "Micro-pour bait! Did you just waste half your bottle?";
+      } else if (roll < 0.48 && botJuice > 25) {
+        // Cheeky low-ball pour (5% - 11%)
+        target = Math.min(botJuice, 5 + Math.floor(Math.random() * 7));
+        quip = "Just a splash... enough to beat a micro-pour!";
+      } else {
+        // Budgeted competitive pour based on remaining juice and wins needed
+        const idealBudget = Math.floor(botJuice / Math.max(1, roundsNeeded));
+        const variance = 0.75 + Math.random() * 0.55;
+        target = Math.min(botJuice, Math.max(1, Math.round(idealBudget * variance)));
+        quip = target > 22
+          ? "Committed a solid pour—hope you didn't hold back!"
+          : "Steady and calculated. Let's lift the divider!";
+      }
+
+      return { pour: Math.max(1, Math.min(botJuice, target)), quip };
+    }
+
+    /* =====================================================================
+       8. ROUND RESOLUTION & REVEAL PHASE
+       ===================================================================== */
+    function resolveRound(botQuip) {
+      const p1Pour = state.p1.plannedPour;
+      const p2Pour = state.p2.plannedPour;
+
+      // Deduct poured amounts from secret bottles
+      state.p1.bottle = Math.max(0, state.p1.bottle - p1Pour);
+      state.p2.bottle = Math.max(0, state.p2.bottle - p2Pour);
+
+      let winner = 0; // 0 = tie, 1 = p1, 2 = p2
+      if (p1Pour > p2Pour) {
+        winner = 1;
+        state.p1.score += 1;
+      } else if (p2Pour > p1Pour) {
+        winner = 2;
+        state.p2.score += 1;
+      }
+
+      state.history.push({
+        round: state.round,
+        p1Pour,
+        p2Pour,
+        winner
+      });
+
+      updateScoreboardHUD();
+
+      // Switch to Reveal UI inside Game Screen
+      document.getElementById('phase-turn').classList.add('hidden');
+      document.getElementById('phase-reveal').classList.remove('hidden');
+
+      // Populate Reveal Names & Liquid Colors
+      document.getElementById('reveal-p1-name').textContent = state.p1.name;
+      document.getElementById('reveal-p2-name').textContent = state.p2.name;
+
+      const p1Fill = document.getElementById('reveal-p1-liquid');
+      const p2Fill = document.getElementById('reveal-p2-liquid');
+      p1Fill.style.background = state.p1.flavor.gradient;
+      p2Fill.style.background = state.p2.flavor.gradient;
+
+      // Start at 0% then animate up for dramatic reveal
+      p1Fill.style.height = '0%';
+      p2Fill.style.height = '0%';
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          p1Fill.style.height = `${p1Pour}%`;
+          p2Fill.style.height = `${p2Pour}%`;
+        }, 60);
+      });
+
+      document.getElementById('reveal-p1-pct').textContent = `${p1Pour}%`;
+      document.getElementById('reveal-p1-ml').textContent = `${p1Pour * 10} mL`;
+      document.getElementById('reveal-p2-pct').textContent = `${p2Pour}%`;
+      document.getElementById('reveal-p2-ml').textContent = `${p2Pour * 10} mL`;
+
+      // Crowns & Outcome Banner
+      const crown1 = document.getElementById('reveal-p1-crown');
+      const crown2 = document.getElementById('reveal-p2-crown');
+      const banner = document.getElementById('reveal-banner');
+      const headline = document.getElementById('reveal-headline');
+      const subtext = document.getElementById('reveal-subtext');
+
+      crown1.classList.add('hidden');
+      crown2.classList.add('hidden');
+
+      if (winner === 1) {
+        crown1.classList.remove('hidden');
+        banner.className = 'text-center p-2.5 rounded-2xl bg-emerald-100 border-2 border-emerald-400 mb-3';
+        headline.textContent = `${state.p1.name} Wins Round ${state.round}!`;
+        subtext.textContent = `${p1Pour}% beat ${p2Pour}% (+1 Point)`;
+        sfx.playWinRound();
+      } else if (winner === 2) {
+        crown2.classList.remove('hidden');
+        banner.className = 'text-center p-2.5 rounded-2xl bg-pink-100 border-2 border-pink-400 mb-3';
+        headline.textContent = `${state.p2.name} Wins Round ${state.round}!`;
+        subtext.textContent = `${p2Pour}% beat ${p1Pour}% (+1 Point)`;
+        if (state.mode === 'bot') sfx.playTieOrLose();
+        else sfx.playWinRound();
+      } else {
+        banner.className = 'text-center p-2.5 rounded-2xl bg-amber-100 border-2 border-amber-300 mb-3';
+        headline.textContent = `Exact Tie at ${p1Pour}%!`;
+        subtext.textContent = `No points awarded — both glasses discarded!`;
+        sfx.playTieOrLose();
+      }
+
+      // Bot Reaction Quip
+      const botBox = document.getElementById('bot-reaction-box');
+      if (state.mode === 'bot' && botQuip) {
+        botBox.classList.remove('hidden');
+        document.getElementById('bot-reaction-text').textContent = `"${botQuip}"`;
+      } else {
+        botBox.classList.add('hidden');
+      }
+
+      // Check if Match Over (First to 5, or both bottles completely empty)
+      const isMatchOver =
+        state.p1.score >= TARGET_WINS ||
+        state.p2.score >= TARGET_WINS ||
+        (state.p1.bottle === 0 && state.p2.bottle === 0);
+
+      const nextBtn = document.getElementById('btn-next-round');
+      if (isMatchOver) {
+        nextBtn.textContent = 'SEE FINAL RESULTS 🏆';
+      } else {
+        nextBtn.textContent = `START ROUND ${state.round + 1} ➡️`;
+      }
+
+      applySettingsToUI();
+    }
+
+    function proceedAfterReveal() {
+      sfx.playPop();
+
+      const isMatchOver =
+        state.p1.score >= TARGET_WINS ||
+        state.p2.score >= TARGET_WINS ||
+        (state.p1.bottle === 0 && state.p2.bottle === 0);
+
+      if (isMatchOver) {
+        showGameOverScreen();
+        return;
+      }
+
+      state.round += 1;
+      updateScoreboardHUD();
+
+      if (state.mode === 'pvp') {
+        // Show Privacy Curtain for Player 1 at the start of a new Pass & Play round
+        state.activePlayer = 1;
+        document.getElementById('curtain-title').textContent = `Round ${state.round}: ${state.p1.name}'s Turn`;
+        document.getElementById('curtain-subtitle').textContent = `Make sure ${state.p2.name} looks away before unlocking!`;
+        showScreen('screen-curtain');
+      } else {
+        setupTurnUI(1);
+      }
+    }
+
+    function unlockTurnFromCurtain() {
+      sfx.playPop();
+      showScreen('screen-game');
+      setupTurnUI(state.activePlayer);
+    }
+
+    /* =====================================================================
+       9. GAME OVER & CELEBRATION CONFETTI
+       ===================================================================== */
+    function showGameOverScreen() {
+      state.inMatch = false;
+      showScreen('screen-gameover');
+
+      const titleEl = document.getElementById('winner-title');
+      const subEl = document.getElementById('winner-subtitle');
+
+      if (state.p1.score > state.p2.score) {
+        titleEl.textContent = `${state.p1.name} Wins! 🎉`;
+        sfx.playVictoryFanfare();
+        launchConfetti();
+      } else if (state.p2.score > state.p1.score) {
+        titleEl.textContent = `${state.p2.name} Wins! 🎉`;
+        if (state.mode === 'pvp') {
+          sfx.playVictoryFanfare();
+          launchConfetti();
+        } else {
+          sfx.playTieOrLose();
+        }
+      } else {
+        titleEl.textContent = `Both Bottles Empty — Draw!`;
+        sfx.playTieOrLose();
+      }
+
+      subEl.textContent = `Final Score: ${state.p1.score} – ${state.p2.score}`;
+
+      // Reveal remaining bottle supplies
+      document.getElementById('end-p1-name').textContent = state.p1.name;
+      document.getElementById('end-p1-left').textContent = `${state.p1.bottle}% (${state.p1.bottle * 10} mL)`;
+      document.getElementById('end-p1-left').style.color = state.p1.flavor.solid;
+
+      document.getElementById('end-p2-name').textContent = state.p2.name;
+      document.getElementById('end-p2-left').textContent = `${state.p2.bottle}% (${state.p2.bottle * 10} mL)`;
+      document.getElementById('end-p2-left').style.color = state.p2.flavor.solid;
+
+      // Build Round-by-Round History List
+      const list = document.getElementById('history-list');
+      list.innerHTML = '';
+      state.history.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700';
+        const badge =
+          item.winner === 1
+            ? `<span class="text-emerald-600">${state.p1.name} +1</span>`
+            : item.winner === 2
+            ? `<span class="text-pink-600">${state.p2.name} +1</span>`
+            : `<span class="text-amber-600">Tie</span>`;
+
+        row.innerHTML = `
+          <span>R${item.round}: <span style="color:${state.p1.flavor.solid}">${item.p1Pour}%</span> vs <span style="color:${state.p2.flavor.solid}">${item.p2Pour}%</span></span>
+          ${badge}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#38bdf8', '#f472b6', '#a3e635', '#fb923c', '#facc15', '#c084fc'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 7 + Math.random() * 7,
+        h: 10 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4.5,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vRot: -6 + Math.random() * 12
+      }));
+
+      let frame = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 160) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateConfetti();
+    }
+  </script>
+</body>
+</html>
